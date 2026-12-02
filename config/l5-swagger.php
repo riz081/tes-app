@@ -276,6 +276,9 @@ return [
          * Swagger UI configuration parameters
          */
         'ui' => [
+            'try_it_out_enabled' => env('L5_SWAGGER_UI_TRY_IT_OUT_ENABLED', true),
+            'supported_submit_methods' => ['get', 'post', 'put', 'patch', 'delete'],
+
             'display' => [
                 'dark_mode' => env('L5_SWAGGER_UI_DARK_MODE', false),
                 /*

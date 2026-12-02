@@ -10,7 +10,9 @@ class SwaggerDocumentationTest extends TestCase
     {
         $this->get('/api/documentation')
             ->assertOk()
-            ->assertSee('Product REST API Documentation');
+            ->assertSee('Product REST API Documentation')
+            ->assertSee('tryItOutEnabled: true', false)
+            ->assertSee('supportedSubmitMethods:', false);
     }
 
     public function test_openapi_document_contains_product_endpoints(): void
