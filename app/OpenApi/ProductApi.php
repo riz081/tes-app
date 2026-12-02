@@ -12,8 +12,8 @@ use OpenApi\Annotations as OA;
  * )
  *
  * @OA\Server(
- *     url="http://127.0.0.1:8000",
- *     description="Local development server"
+ *     url="/",
+ *     description="Current server"
  * )
  *
  * @OA\Tag(

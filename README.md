@@ -16,6 +16,8 @@ Base URL: `http://127.0.0.1:8000/api`
 
 Swagger UI: `http://127.0.0.1:8000/api/documentation`
 
+Production Swagger UI: `https://api.rizqika.cloud/api/documentation`
+
 Generate ulang dokumentasi setelah mengubah annotation:
 
 ```bash
