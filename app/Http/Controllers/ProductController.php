@@ -2,72 +2,95 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    public function index()
-    {
-        return response()->json(Product::latest()->get());
-    }
-
-    public function create()
-    {
-        return response()->json(['message' => 'Use POST /api/products to create a product.'], 405);
-    }
-
-    public function store(Request $request)
+    public function index(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'required|string',
-            'picture' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
+            'search' => ['nullable', 'string', 'max:255'],
+            'sort_price' => ['nullable', 'in:asc,desc'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
+
+        $products = Product::query()
+            ->when(
+                $validated['search'] ?? null,
+                fn ($query, $search) => $query->where('name', 'like', "%{$search}%")
+            )
+            ->when(
+                $validated['sort_price'] ?? null,
+                fn ($query, $direction) => $query->orderBy('price', $direction),
+                fn ($query) => $query->latest()
+            )
+            ->paginate($validated['per_page'] ?? 10)
+            ->withQueryString();
+
+        return response()->json([
+            'message' => 'Products retrieved successfully',
+            'data' => $products->items(),
+            'meta' => [
+                'current_page' => $products->currentPage(),
+                'last_page' => $products->lastPage(),
+                'per_page' => $products->perPage(),
+                'total' => $products->total(),
+            ],
+            'links' => [
+                'first' => $products->url(1),
+                'last' => $products->url($products->lastPage()),
+                'previous' => $products->previousPageUrl(),
+                'next' => $products->nextPageUrl(),
+            ],
+        ]);
+    }
+
+    public function store(StoreProductRequest $request)
+    {
+        $validated = $request->validated();
 
         $validated['picture'] = $request->file('picture')->store('products', 'public');
 
         $product = Product::create($validated);
 
-        return response()->json($product, 201);
+        return response()->json([
+            'message' => 'Product created successfully',
+            'data' => $product,
+        ], 201);
     }
 
     public function show(Product $product)
     {
-        return response()->json($product);
-    }
-
-    public function edit(Product $product)
-    {
-        return response()->json(['message' => 'Use PUT or PATCH /api/products/'.$product->id.' to update a product.'], 405);
-    }
-
-    public function update(Request $request, Product $product)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'required|string',
-            'picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
+        return response()->json([
+            'message' => 'Product retrieved successfully',
+            'data' => $product,
         ]);
+    }
+
+    public function update(UpdateProductRequest $request, Product $product)
+    {
+        $validated = $request->validated();
+        $oldPicture = null;
 
         if ($request->hasFile('picture')) {
             $oldPicture = $product->getRawOriginal('picture');
-
-            if ($oldPicture && Storage::disk('public')->exists($oldPicture)) {
-                Storage::disk('public')->delete($oldPicture);
-            }
-
             $validated['picture'] = $request->file('picture')->store('products', 'public');
         }
 
         $product->update($validated);
 
-        return response()->json($product->fresh());
+        if ($oldPicture) {
+            Storage::disk('public')->delete($oldPicture);
+        }
+
+        return response()->json([
+            'message' => 'Product updated successfully',
+            'data' => $product->fresh(),
+        ]);
     }
 
     public function destroy(Product $product)
@@ -80,6 +103,8 @@ class ProductController extends Controller
 
         $product->delete();
 
-        return response()->noContent();
+        return response()->json([
+            'message' => 'Product deleted successfully',
+        ]);
     }
 }

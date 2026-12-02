@@ -28,13 +28,16 @@ class Product extends Model
 
     // Konversi tipe data kolom otomatis
     protected $casts = [
-        'price' => 'decimal:2',
+        'price' => 'float',
         'stock' => 'integer',
     ];
 
-    // Contoh relasi: satu produk milik satu kategori
-    public function picture(): Attribute
+    protected function picture(): Attribute
     {
-        get: fn ($value) => Storage::disk('public')->url($value);
+        return Attribute::make(
+            get: fn (?string $value) => $value
+                ? Storage::disk('public')->url($value)
+                : null,
+        );
     }
 }

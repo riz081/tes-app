@@ -1,3 +1,63 @@
+# Product REST API
+
+Laravel 10 REST API untuk CRUD produk dengan upload gambar, validasi, search,
+pagination, dan sorting harga.
+
+## Menjalankan aplikasi
+
+```bash
+docker compose up -d
+php artisan migrate
+php artisan storage:link
+php artisan serve
+```
+
+Base URL: `http://127.0.0.1:8000/api`
+
+## Endpoint
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | `/products` | Daftar produk |
+| GET | `/products/{id}` | Detail produk |
+| POST | `/products` | Tambah produk |
+| PUT | `/products/{id}` | Perbarui produk |
+| DELETE | `/products/{id}` | Hapus produk |
+
+Query daftar produk: `search`, `sort_price=asc|desc`, `per_page`, dan `page`.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/products \
+  -H "Accept: application/json" \
+  -F "name=Keyboard Mechanical" \
+  -F "description=Keyboard wireless" \
+  -F "picture=@/path/to/keyboard.jpg" \
+  -F "price=350000" \
+  -F "stock=10"
+```
+
+Untuk mengganti gambar saat update, gunakan method spoofing agar upload
+`multipart/form-data` diproses PHP:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/products/1 \
+  -H "Accept: application/json" \
+  -F "_method=PUT" \
+  -F "name=Keyboard Mechanical Pro" \
+  -F "description=Keyboard wireless terbaru" \
+  -F "picture=@/path/to/keyboard-new.jpg" \
+  -F "price=450000" \
+  -F "stock=8"
+```
+
+Jalankan pengujian:
+
+```bash
+php artisan test
+```
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
